@@ -157,10 +157,34 @@ io.on('connection', (socket) => {
     });
 
     // Handle SOS Emergency Alert - FIXED VERSION
-    socket.on('sosAlert', () => {
+    // Now accepts location data from client for accurate real-time positioning
+    socket.on('sosAlert', (data) => {
         const tourist = activeTourists.get(socket.id);
         
         console.log('🚨 SOS received from:', socket.id);
+        
+        // Use location from client if available, otherwise fall back to stored location
+        let lat, lng;
+        if (data && data.lat !== undefined && data.lng !== undefined) {
+            lat = data.lat;
+            lng = data.lng;
+            console.log('📍 Using client-provided location for SOS:', lat, lng);
+        } else if (tourist) {
+            lat = tourist.lat;
+            lng = tourist.lng;
+            console.log('📍 Using stored location for SOS:', lat, lng);
+        } else {
+            lat = 0;
+            lng = 0;
+        }
+        
+        // Update tourist's location with fresh SOS location
+        if (tourist) {
+            tourist.lat = lat;
+            tourist.lng = lng;
+            tourist.status = 'sos';
+            tourist.lastUpdate = new Date();
+        }
         
         const alert = {
             id: Date.now(),
@@ -168,16 +192,11 @@ io.on('connection', (socket) => {
             type: 'SOS',
             message: 'EMERGENCY SOS - Immediate assistance required!',
             location: { 
-                lat: tourist ? tourist.lat : 0, 
-                lng: tourist ? tourist.lng : 0 
+                lat: lat, 
+                lng: lng 
             },
             timestamp: new Date().toISOString()
         };
-
-        if (tourist) {
-            tourist.status = 'sos';
-            tourist.lastUpdate = new Date();
-        }
 
         alertHistory.unshift(alert);
         if (alertHistory.length > 100) alertHistory.pop();

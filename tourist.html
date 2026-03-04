@@ -210,7 +210,7 @@
             updateSafetyStatus('safe');
         });
 
-        // SOS Emergency Button - THE KEY FIX
+        // SOS Emergency Button - FIXED: Include current location
         sosBtn.addEventListener('click', () => {
             if (!isTracking) {
                 alert('Please start tracking first');
@@ -219,17 +219,76 @@
             
             console.log('Sending SOS alert...');
             
-            // Send SOS alert to server
-            socket.emit('sosAlert', {});
-            
-            // Visual feedback
-            sosBtn.classList.add('sent');
-            sosBtn.textContent = '✅ SOS SENT!';
-            
-            updateSafetyStatus('sos');
-            
-            alert('🚨 EMERGENCY SOS SENT! Help is on the way.');
-            
+            // Get current location BEFORE sending SOS
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const { latitude, longitude } = position.coords;
+                        
+                        // Update display with fresh location
+                        latEl.textContent = latitude.toFixed(6);
+                        lngEl.textContent = longitude.toFixed(6);
+                        
+                        // Send SOS alert with CURRENT location
+                        socket.emit('sosAlert', {
+                            lat: latitude,
+                            lng: longitude,
+                            timestamp: Date.now()
+                        });
+                        
+                        console.log('SOS sent with location:', latitude, longitude);
+                        
+                        // Visual feedback
+                        sosBtn.classList.add('sent');
+                        sosBtn.textContent = '✅ SOS SENT!';
+                        updateSafetyStatus('sos');
+                        alert('🚨 EMERGENCY SOS SENT! Help is on the way.');
+                    },
+                    (error) => {
+                        console.error('Geolocation error:', error);
+                        // Fallback: use displayed location values
+                        const lat = parseFloat(latEl.textContent) || 20.60;
+                        const lng = parseFloat(lngEl.textContent) || 79.00;
+                        
+                        // Send SOS with fallback location
+                        socket.emit('sosAlert', {
+                            lat: lat,
+                            lng: lng,
+                            timestamp: Date.now()
+                        });
+                        
+                        console.log('SOS sent with fallback location:', lat, lng);
+                        
+                        // Visual feedback
+                        sosBtn.classList.add('sent');
+                        sosBtn.textContent = '✅ SOS SENT!';
+                        updateSafetyStatus('sos');
+                        alert('🚨 EMERGENCY SOS SENT! (with last known location)');
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 5000,
+                        maximumAge: 0
+                    }
+                );
+            } else {
+                // Fallback for browsers without geolocation
+                const lat = parseFloat(latEl.textContent) || 20.60;
+                const lng = parseFloat(lngEl.textContent) || 79.00;
+                
+                socket.emit('sosAlert', {
+                    lat: lat,
+                    lng: lng,
+                    timestamp: Date.now()
+                });
+                
+                // Visual feedback
+                sosBtn.classList.add('sent');
+                sosBtn.textContent = '✅ SOS SENT!';
+                updateSafetyStatus('sos');
+                alert('🚨 EMERGENCY SOS SENT! Help is on the way.');
+            }
+
             setTimeout(() => {
                 sosBtn.classList.remove('sent');
                 sosBtn.textContent = '🚨 EMERGENCY SOS';
