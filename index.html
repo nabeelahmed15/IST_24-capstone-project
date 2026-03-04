@@ -1,0 +1,87 @@
+te_path>c:/Users/Nabeel ahmed/OneDrive/Desktop/8th sem/rakshasetu/public/index.html</absolute_path>
+<parameter name="content"><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RakshaSetu - Smart Tourist Safety</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background: #0a0e17; 
+            color: #f1f5f9; 
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container { text-align: center; max-width: 600px; }
+        .logo { 
+            width: 120px; height: 120px; 
+            background: linear-gradient(135deg, #4f46e5, #818cf8); 
+            border-radius: 30px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 60px; 
+            margin: 0 auto 30px;
+            box-shadow: 0 0 50px rgba(79,70,229,0.4);
+        }
+        h1 { font-size: 2.5rem; margin-bottom: 10px; background: linear-gradient(135deg, #f1f5f9, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        p { color: #94a3b8; margin-bottom: 40px; font-size: 1.1rem; }
+        
+        .links { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+        .link-card {
+            background: #131a2a;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 30px;
+            text-decoration: none;
+            color: #f1f5f9;
+            transition: all 0.3s;
+            min-width: 200px;
+        }
+        .link-card:hover { transform: translateY(-5px); border-color: #4f46e5; box-shadow: 0 10px 30px rgba(79,70,229,0.3); }
+        .link-card .icon { font-size: 3rem; margin-bottom: 15px; }
+        .link-card h2 { font-size: 1.3rem; margin-bottom: 8px; }
+        .link-card span { color: #64748b; font-size: 0.9rem; }
+        
+        .demo-note {
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(245,158,11,0.1);
+            border: 1px solid rgba(245,158,11,0.3);
+            border-radius: 12px;
+            color: #f59e0b;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">🛡️</div>
+        <h1>RakshaSetu</h1>
+        <p>Smart Tourist Safety Monitoring System</p>
+        
+        <div class="links">
+            <a href="tourist.html" class="link-card">
+                <div class="icon">📱</div>
+                <h2>Tourist App</h2>
+                <span>Start GPS tracking & SOS</span>
+            </a>
+            
+            <a href="admin.html" class="link-card">
+                <div class="icon">💻</div>
+                <h2>Admin Dashboard</h2>
+                <span>Monitor tourists live</span>
+            </a>
+        </div>
+        
+        <div class="demo-note">
+            ⚠️ Note: This is a demo version. For full WebSocket features, 
+            deploy the Node.js server locally or on Render.com.
+        </div>
+</body>
+</html>

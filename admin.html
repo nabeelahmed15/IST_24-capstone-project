@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RakshaSetu - Admin Dashboard</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0a0e17; color: #f1f5f9; overflow: hidden; }
+        .admin-container { display: flex; height: 100vh; }
+        .sidebar { width: 300px; background: #131a2a; border-right: 1px solid rgba(255,255,255,0.08); padding: 20px; display: flex; flex-direction: column; }
+        .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .topbar { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.08); background: #131a2a; }
+        .content { flex: 1; display: flex; overflow: hidden; }
+        .map-section { flex: 2; position: relative; }
+        .alerts-section { flex: 1; border-left: 1px solid rgba(255,255,255,0.08); overflow-y: auto; padding: 15px; background: #0a0e17; min-width: 350px; }
+        #map { height: 100%; width: 100%; }
+        
+        .brand h1 { color: #818cf8; font-size: 1.3rem; margin: 0 0 20px 0; display: flex; align-items: center; gap: 10px; }
+        
+        .stat-box { background: #1a2235; border-radius: 10px; padding: 15px; margin-bottom: 10px; }
+        .stat-box h3 { margin: 0 0 5px 0; color: #94a3b8; font-size: 0.75rem; text-transform: uppercase; }
+        .stat-box p { margin: 0; font-size: 1.8rem; font-weight: bold; }
+        
+        .connection-status { padding: 12px; background: #1a2235; border-radius: 10px; margin-top: auto; font-size: 0.85rem; color: #94a3b8; display: flex; align-items: center; gap: 8px; }
+        .status-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+        .status-dot.online { background: #10b981; box-shadow: 0 0 10px #10b981; }
+        .status-dot.offline { background: #ef4444; }
+        
+        .section-title { color: #f1f5f9; font-size: 1rem; margin: 20px 0 10px 0; display: flex; align-items: center; gap: 8px; }
+        
+        .tourist-item { background: #1a2235; padding: 12px; border-radius: 10px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.05); transition: all 0.2s; }
+        .tourist-item:hover { border-color: rgba(79,70,229,0.3); }
+        .tourist-item .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .tourist-item .name { font-weight: bold; color: #f1f5f9; }
+        .tourist-item .coords { color: #64748b; font-size: 0.75rem; }
+        .tourist-item .time { color: #64748b; font-size: 0.7rem; }
+        
+        .status-badge { padding: 4px 10px; border-radius: 12px; font-size: 0.7rem; font-weight: bold; text-transform: uppercase; }
+        .status-badge.safe { background: rgba(16,185,129,0.2); color: #10b981; }
+        .status-badge.warning { background: rgba(245,158,11,0.2); color: #f59e0b; }
+        .status-badge.sos { background: rgba(239,68,68,0.3); color: #ef4444; animation: pulse 1s infinite; }
+        .status-badge.connecting { background: rgba(79,70,229,0.2); color: #818cf8; }
+        
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+        
+        .alert-box { background: #1a2235; border-radius: 10px; padding: 12px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.05); }
+        .alert-box.sos { border-left: 4px solid #ef4444; background: rgba(239,68,68,0.1); }
+        .alert-box.geo-fence { border-left: 4px solid #f59e0b; }
+        .alert-box.anomaly { border-left: 4px solid #8b5cf6; }
+        .alert-box.session { border-left: 4px solid #10b981; background: rgba(16,185,129,0.1); }
+        
+        .alert-box .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+        .alert-box .user { font-weight: bold; color: #f1f5f9; }
+        .alert-box .time { color: #64748b; font-size: 0.7rem; }
+        .alert-box .type { color: #94a3b8; font-size: 0.8rem; margin-bottom: 3px; }
+        .alert-box .message { color: #f1f5f9; font-size: 0.85rem; }
+        .alert-box .location { color: #64748b; font-size: 0.75rem; margin-top: 5px; }
+        
+        .empty-state { color: #64748b; text-align: center; padding: 30px; font-size: 0.9rem; }
+        
+        .topbar h2 { margin: 0; color: #f1f5f9; font-size: 1.3rem; }
+        .topbar p { margin: 5px 0 0 0; color: #94a3b8; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <aside class="sidebar">
+            <div class="brand">
+                <h1>🛡️ RakshaSetu Admin</h1>
+            </div>
+            
+            <div class="stat-box">
+                <h3>Active Tourists</h3>
+                <p id="statActive" style="color:#f1f5f9">0</p>
+            </div>
+            <div class="stat-box">
+                <h3>Safe</h3>
+                <p id="statSafe" style="color:#10b981">0</p>
+            </div>
+            <div class="stat-box">
+                <h3>Warning</h3>
+                <p id="statWarning" style="color:#f59e0b">0</p>
+            </div>
+            <div class="stat-box">
+                <h3>SOS Alerts</h3>
+                <p id="statSos" style="color:#ef4444">0</p>
+            </div>
+
+            <div class="section-title">📱 Active Sessions</div>
+            <div id="touristList">
+                <div class="empty-state">No active tourists</div>
+
+            <div class="connection-status">
+                <span class="status-dot" id="connectionDot"></span>
+                <span id="connectionText">Connecting...</span>
+            </div>
+        </aside>
+
+        <main class="main">
+            <header class="topbar">
+                <h2>📡 Real-time Monitoring Dashboard</h2>
+                <p>Live GPS tracking, safety alerts & session management</p>
+            </header>
+            
+            <div class="content">
+                <div class="map-section">
+                    <div id="map"></div>
+                
+                <div class="alerts-section">
+                    <div class="section-title">🚨 Live Alerts & Sessions</div>
+                    <div id="alertsContainer">
+                        <div class="empty-state">No alerts yet - waiting for connections...</div>
+                </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const socket = io();
+        
+        let tourists = new Map();
+        let alerts = [];
+        let map, markers = {};
+
+        function initMap() {
+            map = L.map('map').setView([20.625, 79.05], 11);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            const zoneCoords = [[20.55, 78.95], [20.55, 79.15], [20.70, 79.15], [20.70, 78.95]];
+            L.polygon(zoneCoords, {
+                color: '#10b981',
+                fillColor: '#10b981',
+                fillOpacity: 0.15,
+                weight: 2
+            }).addTo(map).bindPopup('<b>🟢 Safe Zone</b><br>Designated tourist area');
+        }
+
+        function getMarkerColor(status) {
+            switch(status) {
+                case 'safe': return '#10b981';
+                case 'warning': return '#f59e0b';
+                case 'sos': return '#ef4444';
+                case 'connecting': return '#818cf8';
+                default: return '#10b981';
+            }
+        }
+
+        function updateTouristMarker(tourist) {
+            const { id, lat, lng, status, userId } = tourist;
+            
+            if (markers[id]) {
+                markers[id].setLatLng([lat, lng]);
+                markers[id].setStyle({ color: getMarkerColor(status), fillColor: getMarkerColor(status) });
+            } else {
+                markers[id] = L.circleMarker([lat, lng], {
+                    radius: 12,
+                    color: getMarkerColor(status),
+                    fillColor: getMarkerColor(status),
+                    fillOpacity: 0.7,
+                    weight: 2
+                }).addTo(map);
+            }
+            
+            markers[id].bindPopup(`
+                <div style="min-width:160px">
+                    <strong>${userId}</strong><br>
+                    Status: <span style="color:${getMarkerColor(status)};font-weight:bold">${status.toUpperCase()}</span><br>
+                    📍 ${lat.toFixed(4)}, ${lng.toFixed(4)}<br>
+                    ⚡ Speed: ${tourist.speed.toFixed(1)} m/s
+                </div>
+            `);
+            
+            tourists.set(id, tourist);
+        }
+
+        function removeTouristMarker(id) {
+            if (markers[id]) {
+                map.removeLayer(markers[id]);
+                delete markers[id];
+            }
+            tourists.delete(id);
+        }
+
+        function addAlert(alert) {
+            alerts.unshift(alert);
+            if (alerts.length > 50) alerts.pop();
+            renderAlerts();
+            updateStats();
+        }
+
+        function addSessionAlert(tourist) {
+            const sessionAlert = {
+                id: Date.now() + Math.random(),
+                userId: tourist.userId,
+                type: 'SESSION_START',
+                message: tourist.name + ' started tracking',
+                location: { lat: tourist.lat, lng: tourist.lng },
+                timestamp: new Date().toISOString(),
+                isSession: true
+            };
+            alerts.unshift(sessionAlert);
+            renderAlerts();
+        }
+
+        function renderAlerts() {
+            const container = document.getElementById('alertsContainer');
+            
+            if (alerts.length === 0) {
+                container.innerHTML = '<div class="empty-state">No alerts yet<br>Waiting for connections...</div>';
+                return;
+            }
+
+            container.innerHTML = alerts.map(alert => {
+                let alertClass = 'anomaly';
+                let icon = '🔍';
+                
+                if (alert.type === 'SOS') {
+                    alertClass = 'sos';
+                    icon = '🚨';
+                } else if (alert.type === 'GEO_FENCE_BREACH') {
+                    alertClass = 'geo-fence';
+                    icon = '⚠️';
+                } else if (alert.type === 'SESSION_START') {
+                    alertClass = 'session';
+                    icon = '📱';
+                }
+                
+                const typeLabel = alert.type === 'SESSION_START' ? 'Session Started' : alert.type.replace('_', ' ');
+                
+                return `
+                    <div class="alert-box ${alertClass}">
+                        <div class="header">
+                            <span class="user">${icon} ${alert.userId}</span>
+                            <span class="time">${formatTime(alert.timestamp)}</span>
+                        </div>
+                        <div class="type">${typeLabel}</div>
+                        <div class="message">${alert.message}</div>
+                        ${alert.location ? `<div class="location">📍 ${alert.location.lat.toFixed(4)}, ${alert.location.lng.toFixed(4)}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            return date.toLocaleTimeString();
+        }
+
+        function renderTourists() {
+            const container = document.getElementById('touristList');
+            const touristArray = Array.from(tourists.values());
+            
+            if (touristArray.length === 0) {
+                container.innerHTML = '<div class="empty-state">No active tourists<br>Waiting for connections...</div>';
+                return;
+            }
+
+            container.innerHTML = touristArray.map(t => `
+                <div class="tourist-item">
+                    <div class="header">
+                        <span class="name">${t.userId}</span>
+                        <span class="status-badge ${t.status}">${t.status}</span>
+                    </div>
+                    <div class="coords">📍 ${t.lat.toFixed(4)}, ${t.lng.toFixed(4)}</div>
+                    <div class="time">⚡ ${t.speed.toFixed(1)} m/s | Last update: ${formatTime(t.lastUpdate)}</div>
+            `).join('');
+        }
+
+        function updateStats() {
+            const touristArray = Array.from(tourists.values());
+            const safe = touristArray.filter(t => t.status === 'safe').length;
+            const warning = touristArray.filter(t => t.status === 'warning').length;
+            const sos = touristArray.filter(t => t.status === 'sos').length;
+
+            document.getElementById('statActive').textContent = touristArray.length;
+            document.getElementById('statSafe').textContent = safe;
+            document.getElementById('statWarning').textContent = warning;
+            document.getElementById('statSos').textContent = sos;
+        }
+
+        // Socket.io event handlers
+        socket.on('connect', () => {
+            document.getElementById('connectionDot').className = 'status-dot online';
+            document.getElementById('connectionText').textContent = 'Connected to server';
+        });
+
+        socket.on('disconnect', () => {
+            document.getElementById('connectionDot').className = 'status-dot offline';
+            document.getElementById('connectionText').textContent = 'Disconnected';
+        });
+
+        // Tourist joined - show session alert
+        socket.on('touristJoined', (tourist) => {
+            console.log('📱 Tourist connected:', tourist);
+            tourist.status = 'connecting';
+            updateTouristMarker(tourist);
+            updateStats();
+            renderTourists();
+            
+            // Add session start alert
+            addSessionAlert(tourist);
+        });
+
+        socket.on('registered', (data) => {
+            console.log('✅ Registration confirmed:', data);
+            if (data.tourist) {
+                const tourist = data.tourist;
+                tourist.status = 'safe';
+                updateTouristMarker(tourist);
+                updateStats();
+                renderTourists();
+            }
+        });
+
+        socket.on('locationUpdate', (tourist) => {
+            updateTouristMarker(tourist);
+            updateStats();
+            renderTourists();
+        });
+
+        socket.on('touristLeft', (data) => {
+            console.log('❌ Tourist disconnected:', data.id);
+            removeTouristMarker(data.id);
+            updateStats();
+            renderTourists();
+            
+            // Add disconnect alert
+            const alert = {
+                id: Date.now(),
+                userId: 'System',
+                type: 'SESSION_END',
+                message: 'Tourist disconnected',
+                timestamp: new Date().toISOString(),
+                isSession: true
+            };
+            addAlert(alert);
+        });
+
+        // SOS Alert
+        socket.on('sosAlert', (alert) => {
+            console.log('🚨 SOS ALERT:', alert);
+            addAlert(alert);
+            
+            const touristArray = Array.from(tourists.values());
+            const tourist = touristArray.find(t => t.userId === alert.userId);
+            if (tourist) {
+                tourist.status = 'sos';
+                updateTouristMarker(tourist);
+            }
+            updateStats();
+            renderTourists();
+            
+            if (Notification.permission === 'granted') {
+                new Notification('🚨 SOS ALERT!', { body: alert.userId + ' needs help!' });
+            } else if (Notification.permission !== 'denied') {
+                Notification.requestPermission();
+            }
+        });
+
+        socket.on('alert', (alert) => {
+            console.log('Alert:', alert);
+            addAlert(alert);
+        });
+
+        // Initialize
+        initMap();
+        updateStats();
+        renderTourists();
+
+        // Poll for updates
+        setInterval(() => {
+            fetch('/api/tourists')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.tourists) {
+                        data.tourists.forEach(t => updateTouristMarker(t));
+                        updateStats();
+                        renderTourists();
+                    }
+                })
+                .catch(err => console.log('Poll error:', err));
+        }, 3000);
+    </script>
+</body>
+</html>

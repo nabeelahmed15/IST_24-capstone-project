@@ -1,0 +1,21 @@
+{
+  "name": "rakshasetu",
+  "version": "1.0.0",
+  "description": "RakshaSetu - Smart Tourist Safety Monitoring System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2"
+  },
+  "keywords": ["tourist", "safety", "gps", "monitoring", "geofence"],
+  "author": "",
+  "license": "MIT"
+}
+
