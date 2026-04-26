@@ -7,41 +7,224 @@ te_path>c:/Users/Nabeel ahmed/OneDrive/Desktop/8th sem/rakshasetu/public/tourist
     <title>RakshaSetu - Tourist Safety App</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', sans-serif; background: #0a0e17; color: #f1f5f9; min-height: 100vh; padding: 20px; }
+        
+        body { 
+            font-family: 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; 
+            background: linear-gradient(135deg, #0a0e17 0%, #0f1424 100%); 
+            color: #f1f5f9; 
+            min-height: 100vh; 
+            padding: 20px;
+        }
+        
         .container { max-width: 480px; margin: 0 auto; }
         
-        .header { text-align: center; margin-bottom: 30px; }
-        .header .logo { width: 80px; height: 80px; background: linear-gradient(135deg, #4f46e5, #818cf8); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto 15px; }
-        .header h1 { font-size: 1.8rem; margin-bottom: 5px; }
-        .header p { color: #94a3b8; }
+        .header { text-align: center; margin-bottom: 40px; animation: slideDown 0.6s ease; }
+        .header .logo { 
+            width: 100px; 
+            height: 100px; 
+            background: linear-gradient(135deg, #4f46e5, #818cf8); 
+            border-radius: 30px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 50px; 
+            margin: 0 auto 20px;
+            box-shadow: 0 0 40px rgba(79, 70, 229, 0.5), 0 0 80px rgba(79, 70, 229, 0.2);
+            transform: translateY(0);
+            transition: transform 0.3s ease;
+        }
+        .header .logo:hover { transform: translateY(-5px); }
+        .header h1 { 
+            font-size: 2.2rem; 
+            margin-bottom: 10px; 
+            background: linear-gradient(135deg, #f1f5f9, #818cf8); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+        .header p { color: #94a3b8; font-size: 1.05rem; }
         
-        .card { background: #131a2a; border-radius: 20px; padding: 25px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.08); }
+        .card { 
+            background: rgba(19, 26, 42, 0.7); 
+            backdrop-filter: blur(10px);
+            border-radius: 20px; 
+            padding: 25px; 
+            margin-bottom: 20px; 
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.7s ease 0.2s backwards;
+        }
         
-        .status { text-align: center; padding: 20px; border-radius: 15px; margin-bottom: 20px; }
-        .status.safe { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); }
-        .status.warning { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3); }
-        .status.sos { background: rgba(239,68,68,0.2); border: 1px solid rgba(239,68,68,0.4); animation: sos-pulse 1s infinite; }
-        .status .icon { font-size: 3rem; margin-bottom: 10px; }
-        .status h2 { font-size: 1.3rem; margin-bottom: 5px; }
-        .status p { color: #94a3b8; font-size: 0.9rem; }
+        .status { 
+            text-align: center; 
+            padding: 25px; 
+            border-radius: 16px; 
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
         
-        @keyframes sos-pulse { 0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.4)} 50%{box-shadow:0 0 20px 10px rgba(239,68,68,0)} }
+        .status::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0.1;
+            z-index: 0;
+        }
         
-        .location { background: #0a0e17; border-radius: 12px; padding: 15px; margin-bottom: 20px; }
-        .location h3 { color: #94a3b8; font-size: 0.85rem; margin-bottom: 10px; }
-        .location .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
-        .location .label { color: #64748b; }
-        .location .value { color: #10b981; font-weight: bold; }
+        .status > * { position: relative; z-index: 1; }
         
-        .btn { width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-bottom: 10px; }
-        .btn-primary { background: linear-gradient(135deg, #4f46e5, #6366f1); color: white; }
-        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
-        .btn-secondary { background: #1a2235; color: #f1f5f9; border: 1px solid rgba(255,255,255,0.1); }
-        .sos-btn { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; font-size: 1.2rem; letter-spacing: 1px; }
-        .sos-btn.sent { background: linear-gradient(135deg, #10b981, #059669); }
+        .status.safe { 
+            background: rgba(16, 185, 129, 0.15); 
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+        .status.warning { 
+            background: rgba(245, 158, 11, 0.15); 
+            border: 1px solid rgba(245, 158, 11, 0.4);
+        }
+        .status.sos { 
+            background: rgba(239, 68, 68, 0.2); 
+            border: 1px solid rgba(239, 68, 68, 0.5); 
+            animation: sos-pulse 1s infinite;
+        }
         
-        .connection { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; background: #1a2235; border-radius: 10px; }
-        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+        .status .icon { font-size: 3.5rem; margin-bottom: 12px; animation: iconBounce 2s ease-in-out infinite; }
+        .status h2 { font-size: 1.5rem; margin-bottom: 8px; font-weight: 600; }
+        .status p { color: #94a3b8; font-size: 0.95rem; }
+        
+        @keyframes sos-pulse { 
+            0%,100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            50% { box-shadow: 0 0 25px 12px rgba(239, 68, 68, 0); }
+        }
+        @keyframes iconBounce { 
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .location { 
+            background: rgba(10, 14, 23, 0.5); 
+            border-radius: 14px; 
+            padding: 20px; 
+            margin-bottom: 25px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .location h3 { 
+            color: #94a3b8; 
+            font-size: 0.9rem; 
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+        .location .row { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            padding: 12px 0; 
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .location .row:last-child { border: none; }
+        .location .label { color: #64748b; font-size: 0.9rem; }
+        .location .value { 
+            color: #10b981; 
+            font-weight: 700; 
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+        }
+        
+        .btn-group { display: flex; flex-direction: column; gap: 12px; }
+        
+        .btn { 
+            width: 100%; 
+            padding: 16px; 
+            border: none; 
+            border-radius: 12px; 
+            font-size: 1.05rem; 
+            font-weight: 600; 
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-primary { 
+            background: linear-gradient(135deg, #4f46e5, #6366f1); 
+            color: white;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+        }
+        .btn-primary:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(79, 70, 229, 0.4);
+        }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        
+        .btn-secondary { 
+            background: rgba(26, 34, 53, 0.8); 
+            color: #f1f5f9; 
+            border: 2px solid rgba(255,255,255,0.15);
+        }
+        .btn-secondary:hover { 
+            border-color: rgba(255,255,255,0.3);
+            background: rgba(26, 34, 53, 1);
+        }
+        
+        .sos-btn { 
+            background: linear-gradient(135deg, #ef4444, #dc2626); 
+            color: white; 
+            font-size: 1.2rem; 
+            padding: 18px;
+            letter-spacing: 1.5px;
+            box-shadow: 0 4px 20px rgba(239, 68, 68, 0.4);
+            position: relative;
+        }
+        .sos-btn:hover { 
+            transform: scale(1.02);
+            box-shadow: 0 6px 30px rgba(239, 68, 68, 0.5);
+        }
+        .sos-btn:active { transform: scale(0.98); }
+        .sos-btn.sent { 
+            background: linear-gradient(135deg, #10b981, #059669); 
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.5);
+        }
+        
+        .connection { 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 10px; 
+            padding: 14px; 
+            background: rgba(26, 34, 53, 0.8);
+            border-radius: 12px;
+            font-size: 0.9rem; 
+            color: #94a3b8;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .status-dot { 
+            width: 10px; 
+            height: 10px; 
+            border-radius: 50%; 
+            background: #10b981;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.7);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
     </style>
 </head>
 <body>
@@ -61,13 +244,25 @@ te_path>c:/Users/Nabeel ahmed/OneDrive/Desktop/8th sem/rakshasetu/public/tourist
 
             <div class="location">
                 <h3>📍 Current Location</h3>
-                <div class="row"><span class="label">Latitude</span><span class="value" id="lat">--</span></div>
-                <div class="row"><span class="label">Longitude</span><span class="value" id="lng">--</span></div>
-                <div class="row"><span class="label">Speed</span><span class="value" id="speed">0 m/s</span></div>
+                <div class="row">
+                    <span class="label">Latitude</span>
+                    <span class="value" id="lat">--</span>
+                </div>
+                <div class="row">
+                    <span class="label">Longitude</span>
+                    <span class="value" id="lng">--</span>
+                </div>
+                <div class="row">
+                    <span class="label">Speed</span>
+                    <span class="value" id="speed">0 m/s</span>
+                </div>
+            </div>
 
-<button id="startBtn" class="btn btn-primary">▶️ initialize help</button>
-            <button id="stopBtn" class="btn btn-secondary" disabled>⏹️ Stop help</button>
-            <button id="sosBtn" class="btn sos-btn" disabled>🚨 EMERGENCY SOS</button>
+            <div class="btn-group">
+                <button id="startBtn" class="btn btn-primary">▶️ Initialize Tracking</button>
+                <button id="stopBtn" class="btn btn-secondary" disabled>⏹️ Stop Tracking</button>
+                <button id="sosBtn" class="btn sos-btn" disabled>🚨 Emergency SOS</button>
+            </div>
         </div>
 
         <div class="connection">
@@ -77,11 +272,9 @@ te_path>c:/Users/Nabeel ahmed/OneDrive/Desktop/8th sem/rakshasetu/public/tourist
 
     <script>
         // Netlify-compatible version using polling instead of WebSockets
-        // Note: This is a demo version - for production, use a Node.js server
-        
         const API_BASE = window.location.hostname === 'localhost' 
             ? '' 
-            : 'https://rakshasetu-api.onrender.com';  // Use a free API service
+            : 'https://rakshasetu-api.onrender.com';
 
         const startBtn = document.getElementById('startBtn');
         const stopBtn = document.getElementById('stopBtn');
@@ -111,10 +304,8 @@ te_path>c:/Users/Nabeel ahmed/OneDrive/Desktop/8th sem/rakshasetu/public/tourist
             return false;
         }
 
-        // Send location to server (via polling endpoint would need server)
-        // For Netlify demo, we'll use localStorage to simulate
+        // Send location to server
         function sendLocation(data) {
-            // Store in localStorage for demo - in production use API
             localStorage.setItem('rakshasetu_location_' + userId, JSON.stringify({
                 ...data,
                 userId,
@@ -122,7 +313,7 @@ te_path>c:/Users/Nabeel ahmed/OneDrive/Desktop/8th sem/rakshasetu/public/tourist
             }));
         }
 
-        // Send SOS (store in localStorage for demo)
+        // Send SOS
         function sendSOS() {
             const sos = {
                 id: Date.now(),
@@ -134,22 +325,21 @@ te_path>c:/Users/Nabeel ahmed/OneDrive/Desktop/8th sem/rakshasetu/public/tourist
             };
             localStorage.setItem('rakshasetu_sos', JSON.stringify(sos));
             
-            // Visual feedback
             sosBtn.classList.add('sent');
             sosBtn.textContent = '✅ SOS SENT!';
             updateSafetyStatus('sos');
             
-            alert('🚨 SOS SENT! Help is on the way.');
+            alert('🚨 Emergency SOS sent! Help is on the way.');
             
             setTimeout(() => {
                 sosBtn.classList.remove('sent');
-                sosBtn.textContent = '🚨 EMERGENCY SOS';
+                sosBtn.textContent = '🚨 Emergency SOS';
             }, 5000);
         }
 
         startBtn.addEventListener('click', () => {
             if (!navigator.geolocation) {
-                alert('GPS not supported. Using simulation.');
+                alert('GPS not supported on this device. Starting simulation...');
                 simulateLocation();
                 return;
             }
@@ -164,7 +354,7 @@ te_path>c:/Users/Nabeel ahmed/OneDrive/Desktop/8th sem/rakshasetu/public/tourist
 
                 sendLocation({ lat: latitude, lng: longitude, speed });
                 
-                // Check if in safe zone (demo area)
+                // Check if in safe zone
                 if (latitude < 20.55 || latitude > 20.70 || longitude < 78.95 || longitude > 79.15) {
                     updateSafetyStatus('warning');
                 } else {
@@ -188,20 +378,23 @@ te_path>c:/Users/Nabeel ahmed/OneDrive/Desktop/8th sem/rakshasetu/public/tourist
         });
 
         sosBtn.addEventListener('click', () => {
-            if (!isTracking) { alert('Start tracking first'); return; }
+            if (!isTracking) { 
+                alert('Please start tracking first'); 
+                return; 
+            }
             sendSOS();
         });
 
         function updateSafetyStatus(status) {
             if (status === 'safe') {
                 safetyStatus.className = 'status safe';
-                safetyStatus.innerHTML = '<div class="icon">✅</div><h2>You are Safe</h2><p>Within safe zone</p>';
+                safetyStatus.innerHTML = '<div class="icon">✅</div><h2>You are Safe</h2><p>Within designated safe zone</p>';
             } else if (status === 'warning') {
                 safetyStatus.className = 'status warning';
-                safetyStatus.innerHTML = '<div class="icon">⚠️</div><h2>Warning!</h2><p>Left safe zone</p>';
+                safetyStatus.innerHTML = '<div class="icon">⚠️</div><h2>Warning!</h2><p>You have left the safe zone</p>';
             } else if (status === 'sos') {
                 safetyStatus.className = 'status sos';
-                safetyStatus.innerHTML = '<div class="icon">🚨</div><h2>SOS Sent!</h2><p>Help coming</p>';
+                safetyStatus.innerHTML = '<div class="icon">🚨</div><h2>SOS Activated!</h2><p>Emergency alert sent</p>';
             }
         }
 

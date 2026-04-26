@@ -7,9 +7,11 @@ te_path>c:/Users/Nabeel ahmed/OneDrive/Desktop/8th sem/rakshasetu/public/index.h
     <title>RakshaSetu - Smart Tourist Safety</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        
         body { 
-            font-family: 'Segoe UI', sans-serif; 
-            background: #0a0e17; 
+            font-family: 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; 
+            background: linear-gradient(135deg, #0a0e17 0%, #0f1424 100%);
+            background-attachment: fixed;
             color: #f1f5f9; 
             min-height: 100vh;
             display: flex;
@@ -17,71 +19,200 @@ te_path>c:/Users/Nabeel ahmed/OneDrive/Desktop/8th sem/rakshasetu/public/index.h
             justify-content: center;
             padding: 20px;
         }
-        .container { text-align: center; max-width: 600px; }
+        
+        .container { text-align: center; max-width: 1000px; animation: fadeIn 0.8s ease; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
         .logo { 
-            width: 120px; height: 120px; 
+            width: 140px; 
+            height: 140px; 
             background: linear-gradient(135deg, #4f46e5, #818cf8); 
-            border-radius: 30px; 
+            border-radius: 40px; 
             display: flex; 
             align-items: center; 
             justify-content: center; 
-            font-size: 60px; 
-            margin: 0 auto 30px;
-            box-shadow: 0 0 50px rgba(79,70,229,0.4);
+            font-size: 70px; 
+            margin: 0 auto 40px;
+            box-shadow: 0 0 60px rgba(79,70,229,0.5), 0 0 120px rgba(79,70,229,0.25);
+            animation: logoFloat 3s ease-in-out infinite;
         }
-        h1 { font-size: 2.5rem; margin-bottom: 10px; background: linear-gradient(135deg, #f1f5f9, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        p { color: #94a3b8; margin-bottom: 40px; font-size: 1.1rem; }
         
-        .links { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        h1 { 
+            font-size: 3.5rem; 
+            margin-bottom: 15px; 
+            background: linear-gradient(135deg, #f1f5f9, #818cf8); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+        
+        .subtitle { 
+            color: #94a3b8; 
+            margin-bottom: 50px; 
+            font-size: 1.3rem;
+            font-weight: 300;
+        }
+        
+        .links { 
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px; 
+            justify-content: center;
+            flex-wrap: wrap; 
+        }
+        
         .link-card {
-            background: #131a2a;
+            background: rgba(19, 26, 42, 0.6);
+            backdrop-filter: blur(10px);
             border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 20px;
-            padding: 30px;
+            border-radius: 24px;
+            padding: 40px 30px;
             text-decoration: none;
             color: #f1f5f9;
-            transition: all 0.3s;
-            min-width: 200px;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.320, 1);
+            min-width: 240px;
+            position: relative;
+            overflow: hidden;
         }
-        .link-card:hover { transform: translateY(-5px); border-color: #4f46e5; box-shadow: 0 10px 30px rgba(79,70,229,0.3); }
-        .link-card .icon { font-size: 3rem; margin-bottom: 15px; }
-        .link-card h2 { font-size: 1.3rem; margin-bottom: 8px; }
-        .link-card span { color: #64748b; font-size: 0.9rem; }
         
-        .demo-note {
-            margin-top: 40px;
-            padding: 20px;
-            background: rgba(245,158,11,0.1);
-            border: 1px solid rgba(245,158,11,0.3);
-            border-radius: 12px;
-            color: #f59e0b;
-            font-size: 0.9rem;
+        .link-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s ease;
+            z-index: 0;
         }
+        
+        .link-card:hover::before { left: 100%; }
+        
+        .link-card > * { position: relative; z-index: 1; }
+        
+        .link-card:hover { 
+            transform: translateY(-12px);
+            border-color: rgba(79, 70, 229, 0.5);
+            box-shadow: 0 20px 50px rgba(79,70,229,0.3), 0 0 40px rgba(79,70,229,0.1);
+            background: rgba(79, 70, 229, 0.1);
+        }
+        
+        .link-card .icon { 
+            font-size: 4rem; 
+            margin-bottom: 20px; 
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+        
+        .link-card:hover .icon { transform: scale(1.15) rotateY(360deg); }
+        
+        .link-card h2 { 
+            font-size: 1.5rem; 
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+        
+        .link-card p {
+            color: #64748b; 
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        .link-card.admin { border-color: rgba(79, 70, 229, 0.2); }
+        .link-card.tourist { border-color: rgba(16, 185, 129, 0.2); }
+        
+        .link-card.admin:hover { box-shadow: 0 20px 50px rgba(79,70,229,0.3), 0 0 40px rgba(79,70,229,0.1); }
+        .link-card.tourist:hover { 
+            box-shadow: 0 20px 50px rgba(16, 185, 129, 0.3), 0 0 40px rgba(16, 185, 129, 0.1);
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+        
+        .features {
+            margin-top: 80px;
+            padding-top: 60px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .features h3 {
+            font-size: 1.8rem;
+            margin-bottom: 40px;
+            color: #f1f5f9;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+        }
+        
+        .feature-item {
+            padding: 25px;
+            background: rgba(26, 34, 53, 0.5);
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        
+        .feature-item .icon { font-size: 2.5rem; margin-bottom: 12px; }
+        .feature-item h4 { font-size: 1.1rem; margin-bottom: 8px; color: #f1f5f9; }
+        .feature-item p { color: #94a3b8; font-size: 0.9rem; }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="logo">🛡️</div>
         <h1>RakshaSetu</h1>
-        <p>Smart Tourist Safety Monitoring System</p>
-        
+        <p class="subtitle">Smart Tourist Safety Monitoring System</p>
+
         <div class="links">
-            <a href="tourist.html" class="link-card">
+            <a href="admin.html" class="link-card admin">
+                <div class="icon">📊</div>
+                <h2>Admin Dashboard</h2>
+                <p>Monitor real-time location of tourists and manage safety alerts</p>
+            </a>
+            <a href="tourist.html" class="link-card tourist">
                 <div class="icon">📱</div>
                 <h2>Tourist App</h2>
-                <span>Start GPS tracking & SOS</span>
-            </a>
-            
-            <a href="admin.html" class="link-card">
-                <div class="icon">💻</div>
-                <h2>Admin Dashboard</h2>
-                <span>Monitor tourists live</span>
+                <p>Track your location and get instant safety notifications</p>
             </a>
         </div>
-        
-        <div class="demo-note">
-            ⚠️ Note: This is a demo version. For full WebSocket features, 
-            deploy the Node.js server locally or on Render.com.
+
+        <div class="features">
+            <h3>Key Features</h3>
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <div class="icon">📍</div>
+                    <h4>Real-time GPS Tracking</h4>
+                    <p>Live location updates for tourist safety monitoring</p>
+                </div>
+                <div class="feature-item">
+                    <div class="icon">🚨</div>
+                    <h4>Emergency SOS</h4>
+                    <p>One-tap emergency alerts with instant notifications</p>
+                </div>
+                <div class="feature-item">
+                    <div class="icon">🌍</div>
+                    <h4>Geofence Protection</h4>
+                    <p>Alerts when tourist leaves designated safe zones</p>
+                </div>
+                <div class="feature-item">
+                    <div class="icon">📡</div>
+                    <h4>Live Dashboard</h4>
+                    <p>Real-time map view with all active tourist locations</p>
+                </div>
+            </div>
         </div>
+    </div>
 </body>
 </html>
